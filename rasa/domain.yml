@@ -1,0 +1,220 @@
+version: "3.1"
+
+intents:
+  - greet
+  - menu_choice
+  - provide_location
+  - inform
+  - nlu_fallback
+
+entities:
+  - coordinates
+
+slots:
+  location_or_coordinates:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: assess_form
+            requested_slot: location_or_coordinates
+      - type: from_text
+        conditions:
+          - active_loop: shelter_form
+            requested_slot: location_or_coordinates
+
+  shaking_level:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: shaking_form
+            requested_slot: shaking_level
+
+  indoors:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: indoors_form
+            requested_slot: indoors
+
+  breathing_ok:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: injury_form
+            requested_slot: breathing_ok
+      - type: from_text
+        conditions:
+          - active_loop: panic_form
+            requested_slot: breathing_ok
+
+  medical_urgent:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: injury_form
+            requested_slot: medical_urgent
+
+  safe_place:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: trapped_form
+            requested_slot: safe_place
+
+  contact_mode:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: human_form
+            requested_slot: contact_mode
+
+forms:
+  assess_form:
+    required_slots:
+      - location_or_coordinates
+
+  shaking_form:
+    required_slots:
+      - shaking_level
+
+  shelter_form:
+    required_slots:
+      - location_or_coordinates
+
+  indoors_form:
+    required_slots:
+      - indoors
+
+  injury_form:
+    required_slots:
+      - breathing_ok
+      - medical_urgent
+
+  trapped_form:
+    required_slots:
+      - safe_place
+
+  panic_form:
+    required_slots:
+      - breathing_ok
+
+  human_form:
+    required_slots:
+      - contact_mode
+
+responses:
+  utter_greet:
+    - text: "Hi. I’m QuakeGuard."
+
+  utter_menu:
+    - text: |
+        What do you need?
+        1) Earthquake near me
+        2) Find shelter
+        3) I’m injured
+        4) I’m trapped
+        5) I feel panic
+        6) More assistance (human expert)
+
+  utter_fallback:
+    - text: "I didn’t understand that. Reply with 1-6 from the menu."
+
+  utter_next_steps:
+    - text: "If you need anything else, reply with 1-6 from the menu."
+
+  utter_ask_location_or_coordinates:
+    - text: "Send your city/address, or coordinates like '52.5200,13.4050'."
+
+  utter_ask_shaking_level:
+    - text: |
+        Did you feel shaking? Reply:
+        Yes, strong
+        Yes, mild
+        Not sure
+        No
+
+  utter_ask_indoors:
+    - text: |
+        Are you indoors right now? Reply:
+        yes
+        no
+
+  utter_ask_breathing_ok:
+    - text: |
+        Are you breathing okay? Reply:
+        yes
+        no
+
+  utter_ask_medical_urgent:
+    - text: |
+        Is there heavy bleeding, severe pain, or unconsciousness? Reply:
+        yes
+        no
+
+  utter_ask_safe_place:
+    - text: |
+        Are you in a safe spot right now? Reply:
+        yes
+        no
+
+  utter_ask_contact_mode:
+    - text: |
+        How can you contact help? Reply:
+        local
+        satellite
+        not sure
+
+  utter_safety_instructions:
+    - text: "If shaking starts: Drop, Cover, Hold On. Stay away from windows. After shaking: check injuries, watch for aftershocks, and avoid damaged buildings."
+
+  utter_injury_guidance:
+    - text: "If you or someone is injured: apply pressure to bleeding, avoid unnecessary movement, and seek medical help as soon as possible."
+
+  utter_trapped_guidance:
+    - text: "If you are trapped: stay calm, protect your airway, conserve energy, and make noise only when you hear rescuers."
+
+  utter_grounding:
+    - text: "Breathe in 4 seconds, hold 4, out 6. Name 5 things you see. You’re not alone."
+
+  utter_human_contact_local:
+    - text: "Call your local emergency number now (e.g., 112 in many EU countries). If you can’t call, text a trusted contact with your location."
+
+  utter_human_contact_satellite:
+    - text: "Satellite SOS: use your device’s satellite emergency feature if available. If you have any local emergency option, use that first."
+
+  utter_end:
+    - text: "Stay safe."
+
+actions:
+  - validate_shaking_form
+  - validate_injury_form
+
+  # core actions
+  - action_route_menu
+  - action_assess_earthquake
+  - action_followup_shaking
+  - action_shelter_guidance_flow
+  - action_injury_guidance_flow
+  - action_trapped_guidance_flow
+  - action_panic_guidance_flow
+  - action_human_handover
+  - action_log_incident
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: false
+

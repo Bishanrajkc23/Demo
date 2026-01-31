@@ -1,0 +1,91 @@
+version: "3.1"
+
+rules:
+  - rule: Greet and show menu
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - action: utter_menu
+
+  - rule: Route menu
+    steps:
+      - intent: menu_choice
+      - action: action_route_menu
+
+  - rule: Core fallback shows menu
+    steps:
+      - action: utter_fallback
+      - action: utter_menu
+
+  - rule: Fallback only when no form active
+    condition:
+      - active_loop: null
+    steps:
+      - intent: nlu_fallback
+      - action: utter_fallback
+      - action: utter_menu
+
+  - rule: Assess form submit
+    condition:
+      - active_loop: assess_form
+    steps:
+      - action: assess_form
+      - active_loop: null
+      - action: action_assess_earthquake
+
+  - rule: Shaking form submit
+    condition:
+      - active_loop: shaking_form
+    steps:
+      - action: shaking_form
+      - active_loop: null
+      - action: action_followup_shaking
+
+  - rule: Shelter form submit
+    condition:
+      - active_loop: shelter_form
+    steps:
+      - action: shelter_form
+      - active_loop: null
+      - action: action_shelter_guidance_flow
+
+  - rule: Indoors form submit
+    condition:
+      - active_loop: indoors_form
+    steps:
+      - action: indoors_form
+      - active_loop: null
+      - action: action_shelter_guidance_flow
+
+  - rule: Injury form submit
+    condition:
+      - active_loop: injury_form
+    steps:
+      - action: injury_form
+      - active_loop: null
+      - action: action_injury_guidance_flow
+
+  - rule: Trapped form submit
+    condition:
+      - active_loop: trapped_form
+    steps:
+      - action: trapped_form
+      - active_loop: null
+      - action: action_trapped_guidance_flow
+
+  - rule: Panic form submit
+    condition:
+      - active_loop: panic_form
+    steps:
+      - action: panic_form
+      - active_loop: null
+      - action: action_panic_guidance_flow
+
+  - rule: Human form submit
+    condition:
+      - active_loop: human_form
+    steps:
+      - action: human_form
+      - active_loop: null
+      - action: action_human_handover
+

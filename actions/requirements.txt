@@ -1,0 +1,4 @@
+rasa-sdk==3.6.2
+requests==2.31.0
+websockets==10.4
+

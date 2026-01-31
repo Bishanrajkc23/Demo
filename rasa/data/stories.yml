@@ -1,0 +1,14 @@
+version: "3.1"
+
+stories:
+  - story: Greet then help
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - action: utter_menu
+
+  - story: Menu route example
+    steps:
+      - intent: menu_choice
+      - action: action_route_menu
+

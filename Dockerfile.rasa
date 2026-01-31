@@ -1,0 +1,19 @@
+FROM python:3.10-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir "rasa==3.6.20"
+
+COPY rasa ./rasa
+WORKDIR /app/rasa
+
+EXPOSE 5005
+CMD ["rasa", "run", "-p", "5005", "--enable-api", "--cors", "*", "--debug"]
+
